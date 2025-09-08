@@ -1,51 +1,51 @@
 import React from 'react';
-// This file defines a UserStats component that displays user statistics such as total users, active users, and inactive users
-export interface Events {
-  id: number;
-  title: string;
-  description: string;
-  date: string;
-  created_at: Date;
-  updated_at: Date;
-}
+import type { Events } from '../Types';
 
 interface UserStatsProps {
   users: Events[];
 }
 
 const UserStats: React.FC<UserStatsProps> = ({ users }) => {
-  const totalUsers = users.length;
-  const activeUsers = users.filter(user => user.title).length;
-  const inactiveUsers = users.filter(user => !user.description).length;
+  const totalEvents = users.length;
+  const eventsWithCompany = users.filter(event => event.company).length;
+  const eventsWithTask = users.filter(event => event.task).length;
+  const upcomingEvents = users.filter(event => new Date(event.date) > new Date()).length;
 
-  if (totalUsers === 0) {
+  if (totalEvents === 0) {
     return null;
   }
 
   return (
     <div className="mt-6 bg-white rounded-lg shadow p-6">
-      <h2 className="text-lg font-semibold text-gray-800 mb-4">User Statistics</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <h2 className="text-lg font-semibold text-gray-800 mb-4">Event Statistics</h2>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <StatItem 
-          label="Total Users" 
-          value={totalUsers} 
+          label="Total Events" 
+          value={totalEvents} 
           textColor="text-gray-800"
           bgColor="bg-blue-50"
           borderColor="border-blue-200"
         />
         <StatItem 
-          label="Active Users" 
-          value={activeUsers} 
+          label="Events with Company" 
+          value={eventsWithCompany} 
           textColor="text-green-600"
           bgColor="bg-green-50"
           borderColor="border-green-200"
         />
         <StatItem 
-          label="Inactive Users" 
-          value={inactiveUsers} 
-          textColor="text-red-600"
-          bgColor="bg-red-50"
-          borderColor="border-red-200"
+          label="Events with Task" 
+          value={eventsWithTask} 
+          textColor="text-purple-600"
+          bgColor="bg-purple-50"
+          borderColor="border-purple-200"
+        />
+        <StatItem 
+          label="Upcoming Events" 
+          value={upcomingEvents} 
+          textColor="text-orange-600"
+          bgColor="bg-orange-50"
+          borderColor="border-orange-200"
         />
       </div>
     </div>
