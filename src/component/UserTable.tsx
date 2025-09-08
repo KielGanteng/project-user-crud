@@ -1,19 +1,11 @@
 import React from 'react';
 import { Button } from './Button'
-// This file defines a UserTable component that displays a list of users in a table format with actions for viewing details and deleting users
-export interface Events {
-  id: number;
-  title: string;
-  description: string;
-  date: string;
-  created_at: Date;
-  updated_at: Date;
-}
+import type { Events } from '../Types';
 
 interface UserTableProps {
   users: Events[];
-  onViewDetail: (userId: number, isEditing?: boolean) => void;
-  onDeleteUser: (userId: number) => void;
+  onViewDetail: (eventId: number, isEditing?: boolean) => void;
+  onDeleteUser: (eventId: number) => void;
   isLoading: boolean;
 }
 
@@ -25,95 +17,124 @@ const UserTable: React.FC<UserTableProps> = ({
 }) => {
   return (
     <div className="overflow-x-auto bg-white shadow-lg rounded-lg">
-      <div className="table w-full">
-        <div className="table-row-group">
-          {/* Header */}
-          <div className="table-row bg-gray-600">
-            <div className="table-cell text-white px-6 py-4 text-lg font-semibold">User</div>
-            <div className="table-cell text-white px-6 py-4 text-lg font-semibold">Description</div>
-            <div className="table-cell text-white px-6 py-4 text-lg font-semibold">Created Date</div>
-            <div className="table-cell text-white px-6 py-4 text-lg font-semibold">Actions</div>
-          </div>
-          
-          {/* Table rows */}
+      <table className="w-full table-auto">
+        <thead>
+          <tr className="bg-gray-600">
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">User</th>
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">Description</th>
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">Date</th>
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">Company</th>
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">Task</th>
+            <th className="text-white px-6 py-4 text-lg font-semibold text-left">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
           {users.length === 0 ? (
             <EmptyTableRow />
           ) : (
-            users.map((user, index) => (
-              <UserRow 
-                key={user.id || index}
-                user={user}
+            users.map((event, index) => (
+              <EventRow 
+                key={event.id || index}
+                event={event}
                 onViewDetail={onViewDetail}
                 onDeleteUser={onDeleteUser}
                 isLoading={isLoading}
               />
             ))
           )}
-        </div>
-      </div>
+        </tbody>
+      </table>
     </div>
   );
 };
 
 const EmptyTableRow: React.FC = () => (
-  <div className="table-row">
-    <div className="table-cell bg-gray-50 text-gray-500 px-6 py-12 text-center border-b" style={{display: 'table-cell'}}>
+  <tr>
+    <td colSpan={6} className="bg-gray-50 text-gray-500 px-6 py-12 text-center border-b">
       <div className="flex flex-col items-center">
         <svg className="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292m15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3a4 4 0 118 0v4M5 7h14l-1 10H6L5 7z" />
         </svg>
-        <p className="text-lg font-medium">No users found</p>
-        <p className="text-sm">Click "Add New User" to create your first user</p>
+        <p className="text-lg font-medium">No events found</p>
+        <p className="text-sm">Click "Add New Event" to create your first event</p>
       </div>
-    </div>
-    <div className="table-cell bg-gray-50 border-b"></div>
-    <div className="table-cell bg-gray-50 border-b"></div>
-    <div className="table-cell bg-gray-50 border-b"></div>
-  </div>
+    </td>
+  </tr>
 );
 
-interface UserRowProps {
-  user: Events;
-  onViewDetail: (userId: number, isEditing?: boolean) => void;
-  onDeleteUser: (userId: number) => void;
+interface EventRowProps {
+  event: Events;
+  onViewDetail: (eventId: number, isEditing?: boolean) => void;
+  onDeleteUser: (eventId: number) => void;
   isLoading: boolean;
 }
 
-const UserRow: React.FC<UserRowProps> = ({ user, onViewDetail, onDeleteUser, isLoading }) => (
-  <div className="table-row hover:bg-gray-50 transition-colors">
-    <div className="table-cell bg-white text-gray-800 px-6 py-4 text-md border-b font-medium">
-      {user.title}
-    </div>
-    <div className="table-cell bg-white text-gray-700 px-6 py-4 text-md border-b max-w-xs">
-      <div className="truncate" title={user.description}>
-        {user.description}
-      </div>
-    </div>
-    <div className="table-cell bg-white text-gray-700 px-6 py-4 text-md border-b">
-      {user.date}
-    </div>
-    <div className="table-cell bg-white text-gray-700 px-6 py-4 text-md border-b">
-      <div className="flex gap-2">
-        <Button
-          variant="success"
-          size="sm"
-          // ✅ Panggil onViewDetail dengan argumen `true` untuk mode edit
-          onClick={() => onViewDetail(user.id, true)} 
-          disabled={isLoading}
-        >
-          Edit
-        </Button>
-        <Button
-          variant="danger"
-          size="sm"
-          onClick={() => onDeleteUser(user.id)}
-          disabled={isLoading}
-        >
-          Delete
-        </Button>
-      </div>
-    </div>
-  </div>
-);
+const EventRow: React.FC<EventRowProps> = ({ event, onViewDetail, onDeleteUser, isLoading }) => {
+  const formatDate = (dateString: string) => {
+    try {
+      return new Date(dateString).toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  const handleEdit = () => {
+    if (event.id) {
+      onViewDetail(event.id, true);
+    }
+  };
+
+  const handleDelete = () => {
+    if (event.id) {
+      onDeleteUser(event.id);
+    }
+  };
+
+  return (
+    <tr className="hover:bg-gray-50 transition-colors">
+      <td className="bg-white text-gray-800 px-6 py-4 text-md border-b font-medium">
+        {event.title || '-'}
+      </td>
+      <td className="bg-white text-gray-700 px-6 py-4 text-md border-b max-w-xs">
+        <div className="truncate" title={event.description || ''}>
+          {event.description || '-'}
+        </div>
+      </td>
+      <td className="bg-white text-gray-700 px-6 py-4 text-md border-b">
+        {event.date ? formatDate(event.date) : '-'}
+      </td>
+      <td className="bg-white text-gray-700 px-6 py-4 text-md border-b">
+        {event.company?.nama_perusahaan || '-'}
+      </td>
+      <td className="bg-white text-gray-700 px-6 py-4 text-md border-b">
+        {event.task?.nama_tugas || '-'}
+      </td>
+      <td className="bg-white text-gray-700 px-6 py-4 text-md border-b">
+        <div className="flex gap-2">
+          <Button
+            variant="success"
+            onClick={handleEdit} 
+            disabled={isLoading || !event.id}
+            className="px-3 py-1.5 text-xs"
+          >
+            Edit
+          </Button>
+          <Button
+            variant="danger"
+            onClick={handleDelete}
+            disabled={isLoading || !event.id}
+            className="px-3 py-1.5 text-xs"
+          >
+            Delete
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
+};
 
 export default UserTable;
